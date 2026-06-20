@@ -1,7 +1,7 @@
 from tabulate import tabulate
 
 class Product():
-    def __init__(self, id, name, price, quantity_sold, discount, total_revenue, revenue_type):
+    def __init__(self, id, name, price, quantity_sold, discount):
         self.id = id
         self.name = name
         self.price = price
@@ -38,7 +38,7 @@ class Product():
 class ProductManager:
     def __init__(self):
         self.products = []
-    
+
     def add_product(self):
         while True:
             product_id = input("Nhập mã sản phẩm muốn thêm: ").strip().upper()
@@ -73,10 +73,10 @@ class ProductManager:
                 print("Vui lòng nhập số")
                 continue
             break
-        product = Product(product_id, product_name, price, quantity, 0, "")
+        product = Product(product_id, product_name, price, quantity, discount)
         total_revenue = product.calculate_revenue()
         type_revenue = product.classify_revenue()
-        self.product.append(product)
+        self.products.append(product)
         print(f"Tổng doanh thu: {total_revenue:,}VND")
         print(f"Loại doanh thu: {type_revenue}")
         print("Thêm sản phẩm thành công")
@@ -87,8 +87,11 @@ class ProductManager:
             return
         data = []
         for product in self.products:
-            data.append([product.id, product.name, product.price, product.quantity_sold, product.discount, product.total_revenue, product.revenue_type])
-        headers = ["Mã Sản Phẩm", "Tên Sản Phẩm", "Giá Bán", "Số lượng", "Tổng Doanh Thu", "Loại Doanh Thu"]
+            product_price = f"{product.price:,}VND"
+            product_discount = f"{product.discount:,}VND"
+            product_total_revenue = f"{product.total_revenue:,}VND"
+            data.append([product.id, product.name, product_price, product.quantity_sold, product_discount, product_total_revenue, product.revenue_type])
+        headers = ["Mã Sản Phẩm", "Tên Sản Phẩm", "Giá Bán", "Số lượng", "Giảm Giá", "Tổng Doanh Thu", "Loại Doanh Thu"]
         print("\n--- Danh Sách Sản Phẩm ---")
         print(tabulate(data, headers=headers, tablefmt="grid"))
 
@@ -149,7 +152,7 @@ class ProductManager:
                 print("Đã hủy thao tác xóa!")
                 return
             elif confirm == "Y":
-                self.products.remove(product)
+                self.products.remove(found)
                 print("Thông báo khi xóa thành công: Xóa sản phẩm thành công!")
                 return
             else:
@@ -188,13 +191,13 @@ class ProductManager:
                 count_mid += 1
             elif product.revenue_type == "Khá":
                 count_good += 1
-            else:
+            elif product.revenue_type == "Cao":
                 count_high += 1
         print("\n--- Thống Kê Doanh Thu ---")
         print(f"""1. Doanh thu thấp: {count_weak}
 2. Doanh thu trung bình: {count_mid}
-3. Doanh thu trung bình: {count_good}
-4. Doanh thu trung bình: {count_high}""")
+3. Doanh thu khá: {count_good}
+4. Doanh thu cao: {count_high}""")
 
 def main():
     manager = ProductManager()
