@@ -39,22 +39,13 @@ class ProductManager:
     def __init__(self):
         self.products = []
 
-    def add_product(self):
-        while True:
-            product_id = input("Nhập mã sản phẩm muốn thêm: ").strip().upper()
-            if not product_id:
-                print("Mã sản phẩm không được để trống")
-                continue
-            if any(product.id == product_id for product in self.products):
-                print("Sản phẩm đã tồn tại vui lòng nhập mã khác")
-                continue
-            break
-        while True:
-            product_name = input("Nhập tên sản phẩm cần thêm: ").strip().title()
-            if not product_name:
-                print("Vui lòng nhập tên cho sản phẩm muốn thêm")
-                continue
-            break
+    def search_product_id(self, id):
+        for product in self.products:
+            if product.id == id:
+                return product
+        return None
+    
+    def input_number(self):
         while True:
             try:
                 price = int(input("Nhập giá bán sản phẩm: ").strip())
@@ -73,6 +64,28 @@ class ProductManager:
                 print("Vui lòng nhập số")
                 continue
             break
+        return price, quantity, discount
+
+    def add_product(self):
+        while True:
+            product_id = input("Nhập mã sản phẩm muốn thêm: ").strip().upper()
+            if not product_id:
+                print("Mã sản phẩm không được để trống")
+                continue
+            found = self.search_product_id(product_id)
+            if found:
+                print("Sản phẩm đã tồn tại vui lòng nhập mã khác")
+                continue           
+            break
+
+        while True:
+            product_name = input("Nhập tên sản phẩm cần thêm: ").strip().title()
+            if not product_name:
+                print("Vui lòng nhập tên cho sản phẩm muốn thêm")
+                continue
+            break
+
+        price, quantity, discount = self.input_number()
         product = Product(product_id, product_name, price, quantity, discount)
         total_revenue = product.calculate_revenue()
         type_revenue = product.classify_revenue()
@@ -87,9 +100,9 @@ class ProductManager:
             return
         data = []
         for product in self.products:
-            product_price = f"{product.price:,}VND"
-            product_discount = f"{product.discount:,}VND"
-            product_total_revenue = f"{product.total_revenue:,}VND"
+            product_price = f"{product.price:,} VND"
+            product_discount = f"{product.discount:,} VND"
+            product_total_revenue = f"{product.total_revenue:,} VND"
             data.append([product.id, product.name, product_price, product.quantity_sold, product_discount, product_total_revenue, product.revenue_type])
         headers = ["Mã Sản Phẩm", "Tên Sản Phẩm", "Giá Bán", "Số lượng", "Giảm Giá", "Tổng Doanh Thu", "Loại Doanh Thu"]
         print("\n--- Danh Sách Sản Phẩm ---")
@@ -101,35 +114,19 @@ class ProductManager:
             if not product_id:
                 print("Mã sản phẩm không được để trống")
                 continue
+            found = self.search_product_id(product_id)
+            if found is None:
+                print("Không tìm thấy sản phẩm")
+                continue
             break
-        for product in self.products:
-            if product.id == product_id:
-                while True:
-                    try:
-                        price = int(input("Nhập giá bán sản phẩm: ").strip())
-                        if price <= 0:
-                            print("Giá bán không hợp lệ yêu cầu lớn hơn 0")
-                            continue
-                        quantity = int(input("Nhập số lượng sản phẩm đã bán (0 - 10,000): ").strip())
-                        if quantity < 0 or quantity > 10000:
-                            print("Số lượng sản phẩm không hợp lệ vui lòng nhập đúng số lượng định mức")
-                            continue
-                        discount = int(input("Nhập giá muốn giảm cho sản phẩm: ").strip())
-                        if discount < 0:
-                            print("Giảm giá không được âm")
-                            continue
-                    except ValueError:
-                        print("Vui lòng nhập số")
-                        continue
-                    break
-                product.price = price
-                product.quantity_sold = quantity
-                product.discount = discount
-                product.calculate_revenue()
-                product.classify_revenue()
-                print("Cập nhật sản phẩm thành công!")
-                return
-        print("Không tìm thấy sản phẩm")
+        price, quantity, discount = self.input_number()
+        found.price = price
+        found.quantity_sold = quantity
+        found.discount = discount
+        found.calculate_revenue()
+        found.classify_revenue()
+        print("Cập nhật sản phẩm thành công!")
+
 
     def delete_product(self):
         while True:
@@ -137,15 +134,11 @@ class ProductManager:
             if not product_id:
                 print("Mã sản phẩm không được để trống")
                 continue
+            found = self.search_product_id(product_id)
+            if found is None:
+                print("Không tìm thấy sản phẩm cần xóa!")
+                continue
             break
-        found = None
-        for product in self.products:
-            if product.id == product_id:
-                found = product
-                break
-        if found is None:
-            print("Không tìm thấy sản phẩm cần xóa!")
-            return
         while True:
             confirm = input("Bạn có chắc muốn xóa sản phẩm này không? (Y/N):").strip().upper()
             if confirm == "N":
@@ -175,7 +168,7 @@ class ProductManager:
             print("Không tìm thấy sản phẩm phù hợp!")
             return
         
-        headers = ["Mã Sản Phẩm", "Tên Sản Phẩm", "Giá Bán", "Số lượng", "Tổng Doanh Thu", "Loại Doanh Thu"]
+        headers = ["Mã Sản Phẩm", "Tên Sản Phẩm", "Giá Bán", "Số lượng", "Giảm Giá", "Tổng Doanh Thu", "Loại Doanh Thu"]
         print("\n--- Danh Sách Sản Phẩm Tìm Thấy ---")
         print(tabulate(data, headers=headers, tablefmt="grid"))
     
